@@ -17,9 +17,9 @@ const enq=ex=>{const m=ex.replace(/[.?]/g,'').toLowerCase().replace(/\bthe /g,''
 function tools(){const T=[['voice',voiceOn?'talk':'talkoff',voiceOn?'声あり':'声なし',voiceOn],['ruby',null,'ふりがな',!document.documentElement.classList.contains('norb')],['snd',soundOn?'voice':'mute',soundOn?'音あり':'音なし',soundOn],['help','help','説明',null]];
   $('#tools').innerHTML=T.map(([k,i,t,p])=>`<button type="button" class="hb" id="t-${k}" ${p==null?'':`aria-pressed="${p}"`}>${i?ic(i):'<i class="aa">あ</i>'}<span>${R(t)}</span></button>`).join('');document.body.classList.toggle('novoice',!voiceOn)}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Voice.unlock();const k=b.id.slice(2);
-  if(k==='voice'){voiceOn=!voiceOn;store.set('voice',voiceOn);if(!voiceOn)Voice.stop();toast(voiceOn?'読み上げのボタンを{出|だ}したよ。':'読み上げを消したよ。')}
+  if(k==='voice'){voiceOn=!voiceOn;store.set('voice',voiceOn);if(voiceOn)Voice.load();else Voice.stop();toast(voiceOn?'読み上げのボタンを{出|だ}したよ。':'読み上げを消したよ。')}
   if(k==='ruby'){const o=document.documentElement.classList.toggle('norb');store.set('ruby',!o)}
-  if(k==='snd'){soundOn=!soundOn;store.set('sound',soundOn);if(!soundOn)Voice.stop();else SFX.put()}
+  if(k==='snd'){soundOn=!soundOn;store.set('sound',soundOn);if(!soundOn)Voice.stop();else{SFX.put();Voice.load()}}
   if(k==='help')openIntro();tools()});
 $('#back').innerHTML=ic('back');$('#nowsay').innerHTML=ic('voice');
 $('#back').onclick=()=>{Voice.unlock();SFX.back();goBack&&goBack()};
@@ -169,7 +169,8 @@ function quiz(si){
 function teacher(){
   const seg=(k,L)=>`<div class="seg" data-k="${k}">${L.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
   screen('teach',`<div class="tc"><h2>先生の設定</h2><dl><dt>絵の動きの速さ</dt><dd>${seg('speed',[[.65,'ゆっくり'],[1,'ふつう']])}</dd><dt>英語の声の速さ</dt><dd>${seg('enRate',[[.6,'ゆっくり'],[.8,'ふつう'],[1,'速い']])}</dd><dt>1回の問題の数（1〜6）</dt><dd class="num"><button type="button" data-d="-1" aria-label="へらす">▽</button><input id="qn" type="number" min="1" max="6" inputmode="numeric" value="${SET.n}"><button type="button" data-d="1" aria-label="ふやす">△</button></dd><dt>問題に、使わない語をまぜる</dt><dd>${seg('extra',[[true,'まぜる'],[false,'まぜない']])}</dd><dt>最初の説明</dt><dd>${seg('introEvery',[[false,'はじめの1回だけ'],[true,'開くたび']])}</dd><dt>「できたよ」の記録</dt><dd><div class="seg"><button type="button" id="rst">この端末の記録を消す</button></div></dd></dl>
-  <h2>授業で使うとき</h2><ul><li>主語・動詞・目的語の役目が「置く場所」で決まることを、同じ語の入れかえで見せる教材です。日本語の「は・を」は、語を置いた場所に合わせて意味の欄に出ます。</li><li>「the dog」のような冠詞と名詞は、1つのブロックにまとめています。語順に集中するためです。</li><li>文法として成り立つ並びは、「The apple eats the dog.」のような文でも、その意味のとおりに動きます。成り立たない並びでは絵を動かさず、直し方のヒントを出します。</li><li>一般動詞は現在形で統一しています。「いま〜している」は現在進行形（is chasing など）で表すことを、必要に応じて補ってください。</li><li>範囲は中学1年の、be動詞・一般動詞（三人称単数現在形）・前置詞・疑問文・疑問詞（where, what）です。教科書によって学ぶ順番は少しちがいます。</li><li>疑問文では幕が閉じ、たずねると幕が開いて絵が答えます。「文が絵を決める」ふつうの文とのちがいを見せるためです。</li><li>英語の声は端末に入っている声です。声が出ないときは、iPadの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」で英語の声を確かめてください。</li></ul></div>`,{back:home,now:'先生用の画面だよ',lead:'設定'});
+  <h2>授業で使うとき</h2><ul><li>主語・動詞・目的語の役目が「置く場所」で決まることを、同じ語の入れかえで見せる教材です。日本語の「は・を」は、語を置いた場所に合わせて意味の欄に出ます。</li><li>「the dog」のような冠詞と名詞は、1つのブロックにまとめています。語順に集中するためです。</li><li>文法として成り立つ並びは、「The apple eats the dog.」のような文でも、その意味のとおりに動きます。成り立たない並びでは絵を動かさず、直し方のヒントを出します。</li><li>一般動詞は現在形で統一しています。「いま〜している」は現在進行形（is chasing など）で表すことを、必要に応じて補ってください。</li><li>範囲は中学1年の、be動詞・一般動詞（三人称単数現在形）・前置詞・疑問文・疑問詞（where, what）です。教科書によって学ぶ順番は少しちがいます。</li><li>疑問文では幕が閉じ、たずねると幕が開いて絵が答えます。「文が絵を決める」ふつうの文とのちがいを見せるためです。</li><li>英語の声は端末に入っている声です。声が出ないときは、iPadの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」で英語の声を確かめてください。</li><li>日本語の声のデータは、アプリを開いたときに読みこみます。用意が間に合わないときや、使えないときは、端末の声で読みます。</li></ul>
+  <h2>著作権とライセンス</h2><p>日本語の読み上げは「ぴよよみあげ」（chibi-tts / chibi-runtime / chibi-yomi）を使っています。<br><span lang="en">Copyright 2026 Sakasegawa (simulacra-inc)</span>　Apache License 2.0</p><p class="lic"><a href="/tts/LICENSE.txt" target="_blank" rel="noopener">ライセンスの全文</a><a href="/tts/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">使っているソフトウェアの一覧</a></p></div>`,{back:home,now:'先生用の画面だよ',lead:'設定'});
   const cur={speed:SET.speed,enRate,extra:SET.extra,introEvery:SET.intro};const paint=()=>$$('.seg[data-k]').forEach(s=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(cur[s.dataset.k]))));paint();
   $$('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k,v=JSON.parse(b.dataset.v);cur[k]=v;store.set(k,v);if(k==='speed')SPEED=SET.speed=v;if(k==='enRate')enRate=v;if(k==='extra')SET.extra=v;if(k==='introEvery')SET.intro=v;paint()});
   const qn=$('#qn'),put=v=>{SET.n=clamp(Math.round(+v)||5,1,6);qn.value=SET.n;store.set('n',SET.n)};$$('.num button').forEach(b=>b.onclick=()=>put(SET.n+ +b.dataset.d));qn.onchange=()=>put(qn.value);
@@ -200,4 +201,4 @@ document.addEventListener('contextmenu',e=>e.preventDefault());document.addEvent
 document.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('.board .blk[data-x]');if(b)b.dispatchEvent(new CustomEvent('keytap',{bubbles:true}))}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Voice.stop()});
 if(!store.get('ruby',true))document.documentElement.classList.add('norb');
-tools();home();if(!store.get('seen',0)||SET.intro)openIntro();
+tools();home();Voice.load();if(!store.get('seen',0)||SET.intro)openIntro();
